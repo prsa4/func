@@ -1,0 +1,257 @@
+func BinarySearchCountIndex(indx int, arr1 []int, offset int) int {
+	if len(arr1) == 0 {
+		return -1
+	}
+	mid := len(arr1) / 2
+	if arr1[mid] == indx {
+		return offset + mid
+	} else if arr1[mid] > indx {
+		return BinarySearchCountIndex(indx, arr1[:mid], offset)
+	} else {
+		return BinarySearchCountIndex(indx, arr1[mid+1:], offset+mid+1)
+	}
+}
+
+func Binary(arr1, arr2 []int) []int {
+	res := make([]int, len(arr2))
+	for i := 0; i < len(arr2); i++ {
+		res[i] = BinarySearchCountIndex(arr2[i], arr1, 0)
+	}
+	return res
+}
+
+func Fill(scanner *bufio.Scanner, arr *[]int) {
+	scanner.Scan()
+	n, _ := strconv.Atoi(scanner.Text())
+	for i := 0; i < n && scanner.Scan(); i++ {
+		x, _ := strconv.Atoi(scanner.Text())
+		*arr = append(*arr, x)
+	}
+}
+
+
+
+
+
+//------------------------------------------------------------------//
+func siftDown(arr []int, i, end int) {
+	for {
+		lgst := i
+		l := i*2 + 1
+		r := i*2 + 2
+
+		if l < end && arr[l] > arr[lgst] {
+			lgst = l
+		}
+		if r < end && arr[r] > arr[lgst] {
+			lgst = r
+		}
+
+		if lgst == i {
+			return
+		}
+		arr[i], arr[lgst] = arr[lgst], arr[i]
+		i = lgst
+
+	}
+}
+
+func PiramidSort(arr []int) {
+	count := len(arr)
+	if count < 2 {
+		return
+	}
+
+	BuildHeap(arr)
+	fmt.Printf("%d\n", arr)
+
+	for indx := count - 1; indx > 0; indx-- {
+		fmt.Printf("до арр0 арренд:    %d\n", arr)
+		arr[0], arr[indx] = arr[indx], arr[0]
+		fmt.Printf("после арр0 арренд: %d\n", arr)
+		siftDown(arr, 0, indx)
+	}
+}
+
+func BuildHeap(arr []int) {
+	for i := (len(arr) - 2) / 2; i >= 0; i-- {
+		siftDown(arr, i, len(arr))
+	}
+}
+
+//----------------------------------------------------//
+
+func MaxOfTree(tree *Node) int {
+	if tree == nil {
+		panic("дерево пустое")
+	}
+	maxVal := tree.value
+
+	if tree.left != nil {
+		leftMax := MaxOfTree(tree.left)
+		if leftMax > maxVal {
+			maxVal = leftMax
+		}
+	}
+	if tree.right != nil {
+		rightMax := MaxOfTree(tree.right)
+		if rightMax > maxVal {
+			maxVal = rightMax
+		}
+	}
+	return maxVal
+}
+
+//---------------------------------------------//
+
+type Node struct {
+	value int
+	right *Node
+	left  *Node
+}
+
+func MaxOfTree(tree *Node) int {
+
+	MaxVal := tree.value
+
+	if tree.left != nil {
+		LeftVal := MaxOfTree(tree.left)
+		if LeftVal > MaxVal {
+			MaxVal = LeftVal
+		}
+	}
+	if tree.right != nil {
+		RightVal := MaxOfTree(tree.right)
+		if RightVal > MaxVal {
+			MaxVal = RightVal
+		}
+	}
+	return MaxVal
+
+}
+
+//-------------------------------------------//
+type Node struct {
+	value int
+	left  *Node
+	right *Node
+}
+
+func isBalanced(root *Node) bool {
+	_, balanced := checkHeight(root)
+	return balanced
+}
+
+func checkHeight(n *Node) (int, bool) {
+	if n == nil {
+		return 0, true
+	}
+
+	leftHeight, leftBalanced := checkHeight(n.left)
+	if !leftBalanced {
+		return 0, false
+	}
+
+	rightHeight, rightBalanced := checkHeight(n.right)
+	if !rightBalanced {
+		return 0, false
+	}
+
+	if abs(leftHeight-rightHeight) > 1 {
+		return 0, false
+	}
+
+	return max(leftHeight, rightHeight) + 1, true
+}
+
+func abs(x int) int {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
+func max(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
+}
+
+//----------------------------------------//
+
+func QuickSort(arr []int) []int {
+	if len(arr) < 2 {
+		return arr
+	}
+
+	mid := len(arr) / 2
+	var left, right []int
+	for _, i := range arr {
+		if i < arr[mid] {
+			left = append(left, i)
+		} else if i > arr[mid] {
+			right = append(right, i)
+		}
+	}
+	return append(append(QuickSort(left), arr[mid]), QuickSort(right)...)
+
+}
+
+//--------------------------------------------------------//
+
+-- Создание таблицы Departments (Отделы)
+CREATE TABLE departments (
+    department_id SERIAL PRIMARY KEY,
+    department_name VARCHAR(100) NOT NULL
+);
+
+-- Создание таблицы Positions (Должности)
+CREATE TABLE positions (
+    position_id SERIAL PRIMARY KEY,
+    position_name VARCHAR(100) NOT NULL,
+    salary DECIMAL(10, 2) NOT NULL,
+    bonus DECIMAL(10, 2),
+    department_id INTEGER NOT NULL,
+    FOREIGN KEY (department_id) REFERENCES departments(department_id)
+);
+
+-- Создание таблицы Employees (Сотрудники)
+CREATE TABLE employees (
+    employee_id SERIAL PRIMARY KEY,
+    last_name VARCHAR(100) NOT NULL,
+    birth_date DATE,
+    gender CHAR(1),
+    position_id INTEGER NOT NULL,
+    FOREIGN KEY (position_id) REFERENCES positions(position_id)
+);
+
+-- Вставка тестовых данных на основе изображения
+INSERT INTO departments (department_name) 
+VALUES 
+    ('Иванов'),  -- Предполагается, что "Иванов" — название отдела
+    ('Петров'),
+    ('Сидоров');
+
+INSERT INTO positions (position_name, salary, bonus, department_id)
+VALUES 
+    ('Реклама', 4000.00, 1.5, 1),
+    ('Менеджер', 4000.00, 1.5, 1),
+    ('Бухгалтерия', 4700.00, 1.4, 2),
+    ('Программист', 5000.00, 1.3, 3),
+    ('Плановый', 4500.00, 1.3, 2),
+    ('Экономист', 5000.00, 1.4, 3);
+
+INSERT INTO employees (last_name, birth_date, gender, position_id) VALUES
+    ('Иванов', '1991-01-03', 'М', 1),    -- Менеджер/Реклама
+    ('Петрова', '1993-01-15', 'Ж', 2),   -- Бухгалтер
+    ('Сидорова', '1992-02-02', 'Ж', 3),  -- Программист/ППО
+    ('Иванов', '1991-03-02', 'М', 4),    -- Менеджер/Плановый
+    ('Сидорова', '1991-02-14', 'Ж', 5),  -- Экономист
+    ('Петрова', '1991-04-04', 'Ж', 3);   -- Программист/ППО
+
+-- Проверка данных
+SELECT e.last_name, e.birth_date, e.gender, p.position_name, p.salary, p.bonus, d.department_name
+FROM employees e
+JOIN positions p ON e.position_id = p.position_id
+JOIN departments d ON p.department_id = d.department_id;
